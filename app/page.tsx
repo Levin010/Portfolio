@@ -37,7 +37,7 @@ export default function Home() {
           <div>
             <div className="mb-8 inline-flex items-center gap-3 rounded-full border border-cyan-200/30 bg-white/10 px-4 py-2 text-sm font-bold text-cyan-100 shadow-2xl shadow-cyan-950/20 backdrop-blur">
               <Sparkles aria-hidden="true" size={16} />
-              Welcome, I build reliable digital products.
+              Welcome to my portfolio :)
             </div>
 
             <h1 className="max-w-4xl text-5xl font-black leading-tight text-white md:text-7xl">
@@ -47,9 +47,8 @@ export default function Home() {
               Software Developer
             </p>
             <p className="mt-6 max-w-2xl text-lg leading-8 text-slate-300">
-              I design and build polished web experiences, backend systems, and
-              cloud-ready applications with a practical eye for usability,
-              maintainability, and business value.
+              I build polished web experiences, backend systems, and
+              cloud-ready applications that deliver business value and user satisfaction.
             </p>
 
             <div className="mt-9 flex flex-col gap-4 sm:flex-row">
@@ -70,38 +69,38 @@ export default function Home() {
             </div>
           </div>
 
-          <div className="relative mx-auto w-full max-w-md">
+          <div className="relative mx-auto w-full max-w-[280px]">
             <div className="absolute -inset-5 rounded-[2rem] border border-cyan-100/10 bg-white/8 shadow-2xl shadow-black/30 backdrop-blur-2xl" />
             <div className="relative overflow-hidden rounded-[1.75rem] border border-white/18 bg-white/12 p-5 shadow-2xl shadow-black/30 backdrop-blur-xl">
-              <div className="relative aspect-[4/5] overflow-hidden rounded-[1.25rem] bg-gradient-to-br from-slate-200 via-cyan-100 to-slate-500">
+              <div className="relative aspect-square overflow-hidden rounded-[1.25rem] bg-gradient-to-br from-slate-200 via-cyan-100 to-slate-500">
                 <Image
                   src="/profile-placeholder.svg"
-                  alt="Placeholder portrait for Levin Oyugi"
+                  alt="Portrait for Levin Oyugi"
                   fill
                   priority
                   className="object-cover"
                 />
               </div>
-              <div className="mt-5 grid grid-cols-2 gap-3 text-sm">
-                <div className="rounded-lg border border-white/12 bg-white/10 p-4">
+              {/* <div className="mt-5 grid grid-cols-2 gap-3 text-sm">
+                <div className="rounded-lg border border-white/12 bg-white/10 p-2">
                   <Code2
                     aria-hidden="true"
                     className="mb-3 text-cyan-200"
-                    size={20}
+                    size={18}
                   />
                   <p className="font-black">Full-stack</p>
-                  <p className="mt-1 text-slate-300">Web systems</p>
+                  <p className="mt-1 text-slate-300">Web Development</p>
                 </div>
-                <div className="rounded-lg border border-white/12 bg-white/10 p-4">
+                <div className="rounded-lg border border-white/12 bg-white/10 p-2">
                   <MapPin
                     aria-hidden="true"
                     className="mb-3 text-cyan-200"
-                    size={20}
+                    size={18}
                   />
                   <p className="font-black">Nairobi</p>
                   <p className="mt-1 text-slate-300">Kenya</p>
                 </div>
-              </div>
+              </div> */}
             </div>
           </div>
         </div>
@@ -120,14 +119,14 @@ export default function Home() {
           <div className="mb-10 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
             <div>
               <p className="text-sm font-bold uppercase tracking-[0.28em] text-cyan-200">
-                Selected work
+                My work
               </p>
               <h2 className="mt-2 text-3xl font-black text-white md:text-4xl">
                 Projects
               </h2>
             </div>
             <p className="max-w-xl text-base leading-7 text-slate-300">
-              Two live projects with simple, direct paths to explore the
+              My live projects with direct paths to explore the
               deployed applications.
             </p>
           </div>

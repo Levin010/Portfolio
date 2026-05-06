@@ -112,19 +112,47 @@ const skills: Skill[] = [
   },
 ];
 
+const getVisibleSkillCount = () => {
+  if (typeof window === "undefined") {
+    return 1;
+  }
+
+  if (window.matchMedia("(min-width: 1024px)").matches) {
+    return 4;
+  }
+
+  if (window.matchMedia("(min-width: 640px)").matches) {
+    return 2;
+  }
+
+  return 1;
+};
+
 export default function SkillCarousel() {
   const [activeIndex, setActiveIndex] = useState(0);
+  const [visibleSkillCount, setVisibleSkillCount] = useState(1);
   const [isHovering, setIsHovering] = useState(false);
   const [isManuallyPaused, setIsManuallyPaused] = useState(false);
 
   const visibleSkills = useMemo(
     () =>
-      Array.from({ length: 4 }, (_, offset) => {
+      Array.from({ length: visibleSkillCount }, (_, offset) => {
         const index = (activeIndex + offset) % skills.length;
         return skills[index];
       }),
-    [activeIndex],
+    [activeIndex, visibleSkillCount],
   );
+
+  useEffect(() => {
+    const updateVisibleSkillCount = () => {
+      setVisibleSkillCount(getVisibleSkillCount());
+    };
+
+    updateVisibleSkillCount();
+    window.addEventListener("resize", updateVisibleSkillCount);
+
+    return () => window.removeEventListener("resize", updateVisibleSkillCount);
+  }, []);
 
   useEffect(() => {
     if (isHovering || isManuallyPaused) {
@@ -132,20 +160,20 @@ export default function SkillCarousel() {
     }
 
     const timer = window.setInterval(() => {
-      setActiveIndex((current) => (current + 1) % skills.length);
-    }, 2600);
+      setActiveIndex((current) => (current + visibleSkillCount) % skills.length);
+    }, 4000);
 
     return () => window.clearInterval(timer);
-  }, [isHovering, isManuallyPaused]);
+  }, [isHovering, isManuallyPaused, visibleSkillCount]);
 
   const move = (direction: "next" | "previous") => {
     setIsManuallyPaused(true);
     setActiveIndex((current) => {
       if (direction === "next") {
-        return (current + 1) % skills.length;
+        return (current + visibleSkillCount) % skills.length;
       }
 
-      return (current - 1 + skills.length) % skills.length;
+      return (current - visibleSkillCount + skills.length) % skills.length;
     });
   };
 
@@ -158,7 +186,7 @@ export default function SkillCarousel() {
       <div className="mb-6 flex items-center justify-between gap-4">
         <div>
           <p className="text-sm font-bold uppercase tracking-[0.28em] text-cyan-200">
-            Sliding stack
+            My Expertise
           </p>
           <h2 className="mt-2 text-3xl font-black text-white md:text-4xl">
             Skills & Technologies
