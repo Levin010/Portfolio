@@ -1,0 +1,18 @@
+<svg width="900" height="1125" viewBox="0 0 900 1125" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="900" height="1125" fill="#DDF7FF"/>
+  <path d="M0 0H900V1125H0V0Z" fill="url(#paint0_radial)"/>
+  <path d="M159 876C186 718 306 612 451 612C596 612 716 718 743 876C760 974 684 1064 584 1064H318C218 1064 142 974 159 876Z" fill="#14324A"/>
+  <circle cx="451" cy="399" r="178" fill="#B5E7F0"/>
+  <path d="M280 386C300 268 367 202 458 202C559 202 628 278 628 382C628 408 623 433 613 456C585 371 523 319 442 319C370 319 313 344 280 386Z" fill="#0B1724"/>
+  <path d="M296 416C301 497 368 563 451 563C534 563 601 497 606 416C559 449 506 466 449 466C392 466 340 449 296 416Z" fill="#7BC6D4"/>
+  <path d="M320 869C344 800 394 759 451 759C508 759 559 800 582 869" stroke="#52D8F2" stroke-width="22" stroke-linecap="round"/>
+  <circle cx="704" cy="239" r="54" fill="#67E8F9" fill-opacity="0.7"/>
+  <circle cx="187" cy="185" r="34" fill="#FFFFFF" fill-opacity="0.55"/>
+  <defs>
+    <radialGradient id="paint0_radial" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(724 159) rotate(119.758) scale(916 733.049)">
+      <stop stop-color="#67E8F9"/>
+      <stop offset="0.43" stop-color="#EAFBFF"/>
+      <stop offset="1" stop-color="#7A8FA6"/>
+    </radialGradient>
+  </defs>
+</svg>
