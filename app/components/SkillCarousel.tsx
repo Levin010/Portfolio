@@ -237,8 +237,8 @@ export default function SkillCarousel() {
                 {skill.name}
               </h3>
               <p className="mt-3 text-sm leading-6 text-slate-300">
-                Practical experience building dependable, production-ready
-                software with this part of the stack.
+                Practical experience building production-grade
+                software with this.
               </p>
             </div>
           </article>

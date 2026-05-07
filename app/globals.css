@@ -38,7 +38,7 @@ img {
   background:
     radial-gradient(
       ellipse at 22% 18%,
-      rgba(255, 255, 255, 0.34),
+      rgba(255, 255, 255, 0.18),
       rgba(255, 255, 255, 0.08) 36%,
       transparent 62%
     ),
@@ -55,7 +55,7 @@ img {
       rgba(40, 108, 158, 0.2) 63%,
       rgba(6, 38, 70, 0.22) 100%
     );
-  border: 1px solid rgba(230, 248, 255, 0.64);
+  border: 1px solid rgba(230, 248, 255, 0.35);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.65),
     inset 0 0 0 1px rgba(255, 255, 255, 0.12),
@@ -81,9 +81,9 @@ img {
   background:
     linear-gradient(
       128deg,
-      rgba(255, 255, 255, 0.64) 0%,
-      rgba(255, 255, 255, 0.26) 18%,
-      rgba(255, 255, 255, 0.06) 42%,
+      rgba(255, 255, 255, 0.32) 0%,
+      rgba(255, 255, 255, 0.12) 18%,
+      rgba(255, 255, 255, 0.04) 42%,
       transparent 68%
     ),
     linear-gradient(
@@ -94,7 +94,7 @@ img {
       rgba(125, 211, 252, 0.18)
   );
   mix-blend-mode: screen;
-  opacity: 0.82;
+  opacity: 0.45;
   z-index: 0;
 }
 
@@ -167,6 +167,126 @@ img {
 
 .skill-logo-panel {
   position: relative;
+}
+
+.project-card {
+  background:
+    radial-gradient(
+      ellipse at 14% 10%,
+      rgba(255, 255, 255, 0.2),
+      rgba(255, 255, 255, 0.1) 34%,
+      transparent 58%
+    ),
+    radial-gradient(
+      ellipse at 86% 8%,
+      rgba(165, 243, 252, 0.18),
+      rgba(125, 211, 252, 0.08) 40%,
+      transparent 66%
+    ),
+    radial-gradient(
+      ellipse at 50% 112%,
+      rgba(1, 18, 35, 0.42),
+      transparent 64%
+    ),
+    linear-gradient(
+      145deg,
+      rgba(235, 248, 255, 0.3) 0%,
+      rgba(126, 184, 225, 0.22) 34%,
+      rgba(35, 97, 144, 0.2) 62%,
+      rgba(5, 31, 58, 0.34) 100%
+    );
+  border: 1px solid rgba(230, 248, 255, 0.52);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.68),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.16),
+    inset 0 -92px 120px rgba(1, 18, 35, 0.22),
+    0 30px 76px rgba(0, 0, 0, 0.36),
+    0 0 48px rgba(125, 211, 252, 0.14);
+  isolation: isolate;
+  position: relative;
+  -webkit-backdrop-filter: blur(30px) saturate(180%);
+  backdrop-filter: blur(30px) saturate(180%);
+}
+
+.project-card::before,
+.project-card::after {
+  border-radius: inherit;
+  content: "";
+  inset: 0;
+  pointer-events: none;
+  position: absolute;
+}
+
+.project-card::before {
+  background:
+    linear-gradient(
+      132deg,
+      rgba(255, 255, 255, 0.34) 0%,
+      rgba(255, 255, 255, 0.14) 20%,
+      rgba(255, 255, 255, 0.04) 42%,
+      transparent 66%
+    ),
+    linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.22),
+      transparent 18%,
+      transparent 82%,
+      rgba(125, 211, 252, 0.18)
+    );
+  mix-blend-mode: screen;
+  opacity: 0.5;
+  z-index: 0;
+}
+
+.project-card::after {
+  border: 1px solid rgba(255, 255, 255, 0.26);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.14),
+    inset 16px 18px 44px rgba(255, 255, 255, 0.1),
+    inset -24px -30px 58px rgba(0, 20, 42, 0.26);
+  inset: 5px;
+  opacity: 1;
+  z-index: 1;
+}
+
+.project-card > * {
+  position: relative;
+  z-index: 2;
+}
+
+.project-card:hover {
+  background:
+    radial-gradient(
+      ellipse at 14% 10%,
+      rgba(255, 255, 255, 0.28),
+      rgba(255, 255, 255, 0.12) 36%,
+      transparent 60%
+    ),
+    radial-gradient(
+      ellipse at 86% 8%,
+      rgba(165, 243, 252, 0.24),
+      rgba(125, 211, 252, 0.1) 42%,
+      transparent 68%
+    ),
+    radial-gradient(
+      ellipse at 50% 112%,
+      rgba(1, 18, 35, 0.36),
+      transparent 64%
+    ),
+    linear-gradient(
+      145deg,
+      rgba(245, 252, 255, 0.36) 0%,
+      rgba(146, 199, 235, 0.26) 34%,
+      rgba(45, 112, 162, 0.22) 62%,
+      rgba(7, 39, 72, 0.34) 100%
+    );
+  border-color: rgba(220, 252, 255, 0.72);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.76),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.18),
+    inset 0 -92px 120px rgba(1, 18, 35, 0.16),
+    0 34px 82px rgba(0, 0, 0, 0.38),
+    0 0 58px rgba(125, 211, 252, 0.2);
 }
 
 @keyframes card-rise {
