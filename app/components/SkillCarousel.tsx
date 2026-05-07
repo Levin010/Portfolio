@@ -17,7 +17,7 @@ const skills: Skill[] = [
     group: "Backend",
     image:
       "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/spring/spring-original.svg",
-    accent: "from-emerald-400 to-lime-300",
+    accent: "from-emerald-800 to-lime-600",
   },
   {
     name: "Python Django",
@@ -38,7 +38,7 @@ const skills: Skill[] = [
     group: "Frontend",
     image:
       "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/react/react-original.svg",
-    accent: "from-cyan-300 to-sky-400",
+    accent: "from-cyan-600 to-sky-600",
   },
   {
     name: "Next.js",
@@ -59,7 +59,7 @@ const skills: Skill[] = [
     group: "Frontend",
     image:
       "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/tailwindcss/tailwindcss-original.svg",
-    accent: "from-sky-300 to-teal-300",
+    accent: "from-sky-600 to-teal-600",
   },
   {
     name: "HTML",
@@ -108,7 +108,7 @@ const skills: Skill[] = [
     group: "Cloud Computing",
     image:
       "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/amazonwebservices/amazonwebservices-original-wordmark.svg",
-    accent: "from-amber-300 to-orange-400",
+    accent: "from-amber-600 to-orange-600",
   },
 ];
 
@@ -216,27 +216,31 @@ export default function SkillCarousel() {
         {visibleSkills.map((skill) => (
           <article
             key={`${skill.name}-${activeIndex}`}
-            className="skill-card group min-h-[260px] overflow-hidden rounded-lg border border-white/16 bg-white/10 p-5 shadow-2xl shadow-black/20 backdrop-blur-xl transition duration-500 hover:-translate-y-1 hover:border-cyan-200/70 hover:bg-white/16"
+            className="skill-card group min-h-[260px] overflow-hidden rounded-[1.35rem] p-5 transition duration-500 hover:-translate-y-1"
           >
-            <div
-              className={`mb-8 flex h-24 items-center justify-center rounded-lg bg-gradient-to-br ${skill.accent} p-4`}
-            >
-              <Image
-                src={skill.image}
-                alt={`${skill.name} logo`}
-                width={64}
-                height={64}
-                className="h-16 w-16 object-contain transition duration-500 group-hover:scale-110"
-              />
+            <div className="relative z-10">
+              <div
+                className={`skill-logo-panel relative mb-8 flex h-24 items-center justify-center overflow-hidden rounded-lg bg-gradient-to-br ${skill.accent} p-4 transition duration-500`}
+              >
+                <Image
+                  src={skill.image}
+                  alt={`${skill.name} logo`}
+                  width={64}
+                  height={64}
+                  className="h-16 w-16 object-contain transition duration-500 group-hover:scale-110"
+                />
+              </div>
+              <span className="inline-flex rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs font-bold uppercase tracking-[0.18em] text-cyan-100">
+                {skill.group}
+              </span>
+              <h3 className="mt-5 text-xl font-black text-white">
+                {skill.name}
+              </h3>
+              <p className="mt-3 text-sm leading-6 text-slate-300">
+                Practical experience building dependable, production-ready
+                software with this part of the stack.
+              </p>
             </div>
-            <span className="inline-flex rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs font-bold uppercase tracking-[0.18em] text-cyan-100">
-              {skill.group}
-            </span>
-            <h3 className="mt-5 text-xl font-black text-white">{skill.name}</h3>
-            <p className="mt-3 text-sm leading-6 text-slate-300">
-              Practical experience building dependable, production-ready
-              software with this part of the stack.
-            </p>
           </article>
         ))}
       </div>

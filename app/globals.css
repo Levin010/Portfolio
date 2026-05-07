@@ -35,6 +35,138 @@ img {
 
 .skill-card {
   animation: card-rise 420ms ease both;
+  background:
+    radial-gradient(
+      ellipse at 22% 18%,
+      rgba(255, 255, 255, 0.34),
+      rgba(255, 255, 255, 0.08) 36%,
+      transparent 62%
+    ),
+    radial-gradient(
+      ellipse at 78% 0%,
+      rgba(125, 211, 252, 0.24),
+      rgba(125, 211, 252, 0.06) 40%,
+      transparent 68%
+    ),
+    linear-gradient(
+      145deg,
+      rgba(238, 248, 255, 0.34) 0%,
+      rgba(166, 207, 238, 0.24) 34%,
+      rgba(40, 108, 158, 0.2) 63%,
+      rgba(6, 38, 70, 0.22) 100%
+    );
+  border: 1px solid rgba(230, 248, 255, 0.64);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.65),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.12),
+    inset 0 -92px 110px rgba(1, 18, 35, 0.2),
+    0 28px 70px rgba(0, 0, 0, 0.34),
+    0 0 42px rgba(125, 211, 252, 0.12);
+  isolation: isolate;
+  position: relative;
+  -webkit-backdrop-filter: blur(34px) saturate(190%);
+  backdrop-filter: blur(34px) saturate(190%);
+}
+
+.skill-card::before,
+.skill-card::after {
+  border-radius: inherit;
+  content: "";
+  inset: 0;
+  pointer-events: none;
+  position: absolute;
+}
+
+.skill-card::before {
+  background:
+    linear-gradient(
+      128deg,
+      rgba(255, 255, 255, 0.64) 0%,
+      rgba(255, 255, 255, 0.26) 18%,
+      rgba(255, 255, 255, 0.06) 42%,
+      transparent 68%
+    ),
+    linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.34),
+      transparent 22%,
+      transparent 78%,
+      rgba(125, 211, 252, 0.18)
+  );
+  mix-blend-mode: screen;
+  opacity: 0.82;
+  z-index: 0;
+}
+
+.skill-card::after {
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.12),
+    inset 14px 18px 40px rgba(255, 255, 255, 0.1),
+    inset -18px -26px 52px rgba(0, 20, 42, 0.24);
+  inset: 4px;
+  opacity: 0.95;
+  z-index: 1;
+}
+
+.skill-card:hover {
+  background:
+    radial-gradient(
+      ellipse at 20% 12%,
+      rgba(255, 255, 255, 0.44),
+      rgba(255, 255, 255, 0.12) 38%,
+      transparent 64%
+    ),
+    radial-gradient(
+      ellipse at 80% 0%,
+      rgba(165, 243, 252, 0.32),
+      rgba(125, 211, 252, 0.09) 44%,
+      transparent 70%
+    ),
+    linear-gradient(
+      145deg,
+      rgba(248, 253, 255, 0.38) 0%,
+      rgba(177, 215, 242, 0.28) 34%,
+      rgba(48, 119, 170, 0.22) 63%,
+      rgba(8, 45, 81, 0.3) 100%
+    );
+  border-color: rgba(220, 252, 255, 0.78);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.78),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.16),
+    inset 0 -92px 110px rgba(1, 18, 35, 0.16),
+    0 32px 78px rgba(0, 0, 0, 0.36),
+    0 0 56px rgba(125, 211, 252, 0.2);
+}
+
+.skill-logo-panel {
+  border: 1px solid rgba(255, 255, 255, 0.52);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    inset 0 -24px 34px rgba(255, 255, 255, 0.12),
+    0 18px 34px rgba(0, 0, 0, 0.2),
+    0 0 24px rgba(125, 211, 252, 0.12);
+  -webkit-backdrop-filter: blur(16px) saturate(150%);
+  backdrop-filter: blur(16px) saturate(150%);
+}
+
+.skill-logo-panel::after {
+  background: linear-gradient(
+    115deg,
+    rgba(255, 255, 255, 0.36),
+    transparent 32%,
+    transparent 74%,
+    rgba(255, 255, 255, 0.18)
+  );
+  border-radius: inherit;
+  content: "";
+  inset: 0;
+  pointer-events: none;
+  position: absolute;
+}
+
+.skill-logo-panel {
+  position: relative;
 }
 
 @keyframes card-rise {
