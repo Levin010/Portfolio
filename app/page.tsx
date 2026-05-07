@@ -15,14 +15,14 @@ const projects = [
     href: "https://law-connect2-0.vercel.app/",
     description:
       "A legal services platform experience focused on connecting users with law-related support through a clean web interface.",
-    stack: ["Next.js", "React", "Product UI"],
+    stack: ["Spring Boot", "Next.js", "Tailwind CSS", "PostgreSQL"],
   },
   {
     title: "Task Management",
     href: "https://task-management-mu-bice.vercel.app/",
     description:
       "A task workflow application for organizing work, tracking responsibilities, and keeping project execution visible.",
-    stack: ["React", "Dashboard", "Workflow"],
+    stack: ["Django", "Vue.js", "Tailwind CSS", "PostgreSQL"],
   },
 ];
 
@@ -69,16 +69,18 @@ export default function Home() {
             </div>
           </div>
 
-          <div className="relative mx-auto w-full max-w-[280px]">
+          <div className="relative hidden mx-auto w-full max-w-[320px] lg:block">
             <div className="absolute -inset-5 rounded-[2rem] border border-cyan-100/10 bg-white/8 shadow-2xl shadow-black/30 backdrop-blur-2xl" />
             <div className="relative overflow-hidden rounded-[1.75rem] border border-white/18 bg-white/12 p-5 shadow-2xl shadow-black/30 backdrop-blur-xl">
               <div className="relative aspect-square overflow-hidden rounded-[1.25rem] bg-gradient-to-br from-slate-200 via-cyan-100 to-slate-500">
                 <Image
-                  src="/profile-placeholder.svg"
-                  alt="Portrait for Levin Oyugi"
-                  fill
+                  src="/tech-orbit.png"
+                  alt="Tech orbit showing Spring Boot, Next.js, Django, and AWS"
+                  width={320}
+                  height={320}
+                  sizes="(min-width: 1024px) 320px, 0px"
                   priority
-                  className="object-cover"
+                  className="h-auto w-full"
                 />
               </div>
               {/* <div className="mt-5 grid grid-cols-2 gap-3 text-sm">
@@ -126,8 +128,7 @@ export default function Home() {
               </h2>
             </div>
             <p className="max-w-xl text-base leading-7 text-slate-300">
-              My live projects with direct paths to explore the
-              deployed applications.
+              Live applications you can explore.
             </p>
           </div>
 
