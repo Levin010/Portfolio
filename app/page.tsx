@@ -37,7 +37,7 @@ export default function Home() {
           <div>
             <div className="mb-8 inline-flex items-center gap-3 rounded-full border border-cyan-200/30 bg-white/10 px-4 py-2 text-sm font-bold text-cyan-100 shadow-2xl shadow-cyan-950/20 backdrop-blur">
               <Sparkles aria-hidden="true" size={16} />
-              Welcome to my portfolio :)
+              Hello, welcome to my portfolio :)
             </div>
 
             <h1 className="max-w-4xl text-5xl font-black leading-tight text-white md:text-7xl">
