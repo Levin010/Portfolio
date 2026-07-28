@@ -4,10 +4,9 @@ export default function SkillsSection() {
   return (
     <section
       id="skills"
-      className="relative overflow-hidden border-y border-white/10 bg-[#081523] px-6 py-24 sm:px-10 lg:px-16"
+      className="relative overflow-hidden bg-transparent px-6 py-24 sm:px-10 lg:px-16"
     >
-      <div className="absolute inset-0 bg-[linear-gradient(115deg,transparent_0%,rgba(125,211,252,0.16)_22%,transparent_42%),linear-gradient(245deg,transparent_12%,rgba(255,255,255,0.08)_38%,transparent_58%),linear-gradient(180deg,#081523_0%,#10243a_48%,#07111f_100%)]" />
-      <div className="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.06)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.05)_1px,transparent_1px)] bg-[size:56px_56px] opacity-25" />
+      <div className="absolute inset-0 bg-[linear-gradient(115deg,transparent_0%,rgba(125,211,252,0.08)_22%,transparent_44%),linear-gradient(245deg,transparent_16%,rgba(255,255,255,0.035)_40%,transparent_62%),linear-gradient(180deg,rgba(8,21,35,0.14)_0%,rgba(16,36,58,0.08)_48%,rgba(7,17,31,0.18)_100%)]" />
       <div className="relative mx-auto max-w-7xl">
         <SkillCarousel />
       </div>

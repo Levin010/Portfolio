@@ -21,10 +21,9 @@ export default function ProjectsSection() {
   return (
     <section
       id="projects"
-      className="relative overflow-hidden bg-[linear-gradient(180deg,#07111f_0%,#0d1f32_100%)] px-6 py-24 sm:px-10 lg:px-16"
+      className="relative overflow-hidden bg-transparent px-6 py-24 sm:px-10 lg:px-16"
     >
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_18%_20%,rgba(125,211,252,0.16),transparent_32%),radial-gradient(circle_at_78%_58%,rgba(255,255,255,0.08),transparent_28%),linear-gradient(125deg,transparent_0%,rgba(125,211,252,0.08)_36%,transparent_58%)]" />
-      <div className="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.045)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.04)_1px,transparent_1px)] bg-[size:64px_64px] opacity-20" />
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_18%_20%,rgba(125,211,252,0.08),transparent_34%),radial-gradient(circle_at_82%_54%,rgba(255,255,255,0.04),transparent_30%),linear-gradient(125deg,rgba(7,17,31,0.16)_0%,rgba(125,211,252,0.04)_38%,rgba(13,31,50,0.20)_100%)]" />
       <div className="relative mx-auto max-w-7xl">
         <div className="mb-10 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
           <div>
