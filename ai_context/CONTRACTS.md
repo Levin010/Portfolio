@@ -32,6 +32,7 @@ This file is the short guardrail document for `portfolio`. It separates settled 
 - Add `"use client"` only where state, effects, event handlers, or browser APIs require it.
 - `SkillCarousel.tsx` and `ShootingStarBackground.tsx` are the current client components.
 - Keep WebGL behavior isolated in `ShootingStarBackground.tsx` and `createShootingStarScene.ts`; do not convert the page or static sections into client components to host background animation.
+- Hero, Skills, and Projects remain separate components inside one positioned wrapper in `client/app/page.tsx`; they do not need to be merged to share the WebGL canvas.
 
 ## Styling
 
@@ -59,6 +60,7 @@ This file is the short guardrail document for `portfolio`. It separates settled 
 - Preserve the direct email link unless the user provides a replacement.
 - The WebGL shooting-star scene is the current Hero visual. The former `/tech-orbit.png` rendering was intentionally removed.
 - Keep the open right desktop column so the live star tunnel can replace the former image without competing with the copy.
+- Do not restore `tech-orbit.png` or add a separate Hero image unless the user explicitly requests it.
 - Maintain hero readability and first-viewport emphasis.
 
 ## Skills carousel
@@ -107,13 +109,14 @@ This file is the short guardrail document for `portfolio`. It separates settled 
 ## WebGL and animation
 
 - Three.js and WebGL are implemented only as a decorative shooting-star background behind Hero, Skills, and Projects.
-- The earlier orbital-data-currents specification is retained as historical context but has been superseded by the direct galaxy redesign requested on 2026-07-28.
+- The earlier orbital-data-currents specification is retained as historical context but has been superseded by the current direct shooting-star redesign requested on 2026-07-28.
 - Hero, Skills, and Projects may share one positioning wrapper without becoming one React component.
 - Keep the canvas in `ShootingStarBackground.tsx`. Do not convert the page or the three content sections to client components just to host it.
 - The absolute WebGL root may clip overflow, but it must not create an overflow scroll container that prevents its sticky canvas from following the full shared wrapper.
 - The canvas must not intercept pointer input intended for page controls or links.
 - End the shared scene before Contact and preserve Contact's light background.
 - Hero, Skills, and Projects must keep transparent or alpha-only decorative overlays so the shared canvas is not hidden.
+- Keep section-level divider borders absent between Hero, Skills, and Projects so the shared scene reads as one continuous region.
 - Preserve the cyan and sky-blue palette, forward-moving perspective streaks, dense shiny stationary-star field, atmospheric haze, and restrained scroll-driven camera movement unless a new motion design is approved.
 - Respect `prefers-reduced-motion`.
 - Provide a safe fallback when WebGL is unavailable.
@@ -196,7 +199,7 @@ These files have the widest regression surface:
 - `client/app/components/webgl/createShootingStarScene.ts`: owns Three.js scene construction, typed buffers, atmospheric and star shaders, forward shooting-star animation, resizing, and disposal.
 - `client/app/components/SkillCarousel.tsx`: owns all client state, timing, responsive counts, and remote skill images.
 - `client/app/components/HeroSection.tsx`: owns first-viewport copy, calls to action, the left-side contrast gradient, and the open right column used by the WebGL scene.
-- `client/app/components/SkillsSection.tsx`: owns the skills section overlays and separators that affect canvas visibility.
+- `client/app/components/SkillsSection.tsx`: owns the transparent skills-section overlays; it must not reintroduce divider borders without an explicit design change.
 - `client/app/components/ProjectsSection.tsx`: owns project data and overlays that affect canvas visibility.
 - `client/app/components/ContactSection.tsx`: owns the required transition to the light page region.
 - `client/next.config.ts`: owns remote image permissions.

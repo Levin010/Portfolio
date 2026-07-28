@@ -32,7 +32,7 @@ The project is Levin Oyugi's public portfolio. It is a single-page Next.js appli
 **What is implemented:**
 
 - A single home route built with the Next.js App Router.
-- A full-height hero section with introduction copy, project/contact calls to action, and open visual space for the live galaxy.
+- A full-height hero section with introduction copy, project/contact calls to action, and open visual space for the live shooting-star scene.
 - An automatically advancing skills carousel with responsive visible-card counts.
 - Manual previous/next carousel controls.
 - Hover-to-pause and manual-pause carousel behavior.
@@ -141,7 +141,7 @@ Tailwind is the primary styling system and is configured through the CSS-first T
 The main visual colors currently include:
 
 - Primary dark background: `#07111f`
-- Skills dark background: `#081523`
+- Shared dark wrapper: `#07111f`, with transparent or low-alpha Hero, Skills, and Projects overlays
 - Secondary dark surfaces around `#0f2742`, `#10243a`, and `#0d1f32`
 - Cyan highlights through `cyan-100`, `cyan-200`, and sky/cyan rgba values
 - Slate supporting text
@@ -180,7 +180,7 @@ Decorative icons use `aria-hidden="true"`. Interactive icon buttons have accessi
 
 Current public assets include:
 
-- `tech-orbit.png`, retained in `public/` but no longer rendered after the WebGL orbit replaced it in the Hero.
+- `tech-orbit.png`, retained in `public/` but no longer imported or rendered after the shared WebGL scene replaced the Hero image.
 - `black-n-white.jpg`, currently unused.
 - `portfolio-pic.jpg`, currently unused.
 - `profile-placeholder.svg`, currently unused.
@@ -215,7 +215,7 @@ Remote technology logos are image assets, not API data.
 
 The project now depends on `three` for one decorative WebGL background. Type declarations are provided by `@types/three`.
 
-The current shooting-star redesign supersedes the earlier orbital-data-currents specification. It uses:
+The current shooting-star implementation supersedes the earlier orbital-data-currents specification and later galaxy direction. It uses:
 
 - `client/app/components/webgl/ShootingStarBackground.tsx` for the client component boundary, CSS fallback, reduced-motion check, resize handling, visibility pause/resume, scroll progress reading, and context-loss cleanup.
 - `client/app/components/webgl/createShootingStarScene.ts` for the Three.js renderer, scene, perspective camera, forward-moving shooting-star tunnel, dense stationary star field, atmospheric shader, update loop, resize method, and disposal path.
@@ -223,6 +223,16 @@ The current shooting-star redesign supersedes the earlier orbital-data-currents 
 The page uses one shared dark wrapper around Hero, Skills, and Projects. The canvas is sticky and viewport-sized inside that wrapper, with `pointer-events: none` and `aria-hidden="true"`. Contact remains a sibling after the wrapper and keeps its light background.
 
 The current scene combines many cyan and sky-blue shooting stars travelling toward the camera, a dense deep-navy star field with shiny blue and slate-white points, and procedural atmospheric haze. Perspective causes approaching streaks to spread outward from the vanishing point and lengthen naturally. The Hero keeps an open right column for the live scene instead of rendering `tech-orbit.png`. Scroll progress adds restrained camera drift through Skills and Projects.
+
+Hero, Skills, and Projects remain three separate server components. They do not need to be merged to share the effect: `client/app/page.tsx` places them in one positioned wrapper behind one `ShootingStarBackground` canvas. Their section surfaces use transparent or alpha-only overlays, and there are no section-divider borders between them, so the scene reads as one continuous background.
+
+The WebGL quality tiers currently render:
+
+- Desktop: 2,600 stationary stars and 96 forward-moving shooting stars.
+- Tablet: 1,700 stationary stars and 64 forward-moving shooting stars.
+- Mobile: 950 stationary stars and 40 forward-moving shooting stars.
+
+Shooting-star trails use additive ribbon geometry rather than `LineBasicMaterial` width, because native WebGL line width is not reliably supported across browsers. Stationary stars use shader-rendered circular glows, twinkle, and cross-shaped flares.
 
 The project does not use `@react-three/fiber`, `@react-three/drei`, OrbitControls, post-processing, textures, imported models, or WebGPU.
 
@@ -291,7 +301,7 @@ Generated or local-only folders such as `client/.next/` and `client/node_modules
 
 - `client/app/layout.tsx` handles metadata, font loading, global CSS, document language, smooth scrolling, and the body shell.
 - `client/app/page.tsx` assembles the visible sections and owns the shared dark WebGL wrapper around Hero, Skills, and Projects.
-- `HeroSection.tsx` contains the introduction, calls to action, hero overlays, and technology-orbit image.
+- `HeroSection.tsx` contains the introduction, calls to action, and left-side readability overlay. It does not import or render a Hero image; its right desktop column is intentionally open for the shared WebGL scene.
 - `SkillsSection.tsx` provides the section shell; `SkillCarousel.tsx` contains the skills data and carousel behavior.
 - `ProjectsSection.tsx` contains the project data, external links, cards, and technology tags.
 - `ContactSection.tsx` renders the light contact region.
@@ -351,6 +361,7 @@ Do not add `"use client"` to the page or static sections unless a concrete brows
    - Uses `min-h-[92vh]`.
    - Introduces Levin and the Software Developer role.
    - Links to `#projects` and the email address.
+   - Does not render `tech-orbit.png` or another replacement image.
    - Leaves the right desktop column open for the live WebGL star tunnel.
    - Uses a restrained left-side protection gradient so the animation does not reduce copy contrast.
 
@@ -360,6 +371,7 @@ Do not add `"use client"` to the page or static sections unless a concrete brows
    - Shows one card below 640 pixels, two from 640 pixels, and four from 1024 pixels.
    - Advances every four seconds unless hovered or manually paused.
    - Uses transparent overlays and glass-card styling so the shared scene remains visible.
+   - Has no top or bottom divider border, preserving continuity with Hero and Projects.
 
 3. **Projects**
    - Uses the `#projects` anchor.
@@ -436,7 +448,7 @@ The glass effects depend on pseudo-elements, `isolation`, positioning, and backd
 
 - Section horizontal padding increases from `px-6` to `sm:px-10` and `lg:px-16`.
 - Hero text scales from `text-5xl` to `md:text-7xl`.
-- Hero becomes a two-column layout at `lg`, leaving the right column open for the WebGL orbit.
+- Hero becomes a two-column layout at `lg`, leaving the right column open for the WebGL shooting-star scene.
 - Hero calls to action stack vertically until `sm`.
 - Skills display one, two, or four cards based on viewport width.
 - Project cards become two columns at `md`.
@@ -462,7 +474,7 @@ Future animation work must preserve `prefers-reduced-motion` behavior and must n
 - Skill logos are remote and optimized through `next/image`.
 - The skills carousel adds a resize listener and interval; both are cleaned up in effects.
 - Backdrop blur and layered shadows are visually important but can be expensive on lower-powered devices.
-- The WebGL background uses one renderer, one canvas, one animation loop, preallocated particle/connection buffers, and breakpoint-specific scene density.
+- The WebGL background uses one renderer, one canvas, one animation loop, preallocated stationary-star and shooting-star ribbon buffers, and breakpoint-specific scene density.
 - The WebGL layer caps device pixel ratio, pauses when the shared wrapper is offscreen or the tab is hidden, and falls back to CSS under reduced motion, renderer failure, or context loss.
 - WebGL cleanup must stop `renderer.setAnimationLoop`, remove observers/listeners, dispose geometries/materials, and dispose the renderer.
 
