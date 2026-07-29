@@ -218,21 +218,21 @@ The project now depends on `three` for one decorative WebGL background. Type dec
 The current shooting-star implementation supersedes the earlier orbital-data-currents specification and later galaxy direction. It uses:
 
 - `client/app/components/webgl/ShootingStarBackground.tsx` for the client component boundary, CSS fallback, reduced-motion check, resize handling, visibility pause/resume, scroll progress reading, and context-loss cleanup.
-- `client/app/components/webgl/createShootingStarScene.ts` for the Three.js renderer, scene, perspective camera, forward-moving shooting-star tunnel, dense stationary star field, atmospheric shader, update loop, resize method, and disposal path.
+- `client/app/components/webgl/createShootingStarScene.ts` for the Three.js renderer, scene, perspective camera, forward-moving shooting-star tunnel, dense stationary star field, multilayer atmospheric shaders, desktop/tablet post-processing, update loop, resize method, and disposal path.
 
 The page uses one shared dark wrapper around Hero, Skills, and Projects. The canvas is sticky and viewport-sized inside that wrapper, with `pointer-events: none` and `aria-hidden="true"`. Contact remains a sibling after the wrapper and keeps its light background.
 
-The current scene combines many cyan and sky-blue shooting stars travelling toward the camera, a dense deep-navy star field with shiny blue and slate-white points, and procedural atmospheric haze. Perspective causes approaching streaks to spread outward from the vanishing point and lengthen naturally. The Hero keeps an open right column for the live scene instead of rendering `tech-orbit.png`. Scroll progress adds restrained camera drift through Skills and Projects.
+The current scene combines many cyan and sky-blue shooting stars travelling toward the camera, a clustered deep-navy star field with shiny blue and slate-white points, and multiple procedural atmospheric layers at different depths. Perspective causes approaching streaks to spread outward from the vanishing point and lengthen naturally. Shooting stars accelerate nonlinearly, flare near the camera, and shed small glowing fragments. Desktop and tablet add restrained Unreal Bloom post-processing; all quality tiers use ACES filmic tone mapping. The Hero keeps an open right column for the live scene instead of rendering `tech-orbit.png`. Scroll progress adds restrained camera drift through Skills and Projects.
 
 Hero, Skills, and Projects remain three separate server components. They do not need to be merged to share the effect: `client/app/page.tsx` places them in one positioned wrapper behind one `ShootingStarBackground` canvas. Their section surfaces use transparent or alpha-only overlays, and there are no section-divider borders between them, so the scene reads as one continuous background.
 
 The WebGL quality tiers currently render:
 
-- Desktop: 2,600 stationary stars and 96 forward-moving shooting stars.
-- Tablet: 1,700 stationary stars and 64 forward-moving shooting stars.
+- Desktop: 1,950 stationary stars and 72 forward-moving shooting stars.
+- Tablet: 1,275 stationary stars and 48 forward-moving shooting stars.
 - Mobile: 950 stationary stars and 40 forward-moving shooting stars.
 
-Shooting-star trails use additive ribbon geometry rather than `LineBasicMaterial` width, because native WebGL line width is not reliably supported across browsers. Stationary stars use shader-rendered circular glows, twinkle, and cross-shaped flares.
+Shooting-star trails use additive ribbon geometry rather than `LineBasicMaterial` width, because native WebGL line width is not reliably supported across browsers. A custom trail shader creates tapered brightness, soft edges, a luminous center, and stronger near-camera heads. Stationary stars use depth-aware shader-rendered circular glows, varied clustering, twinkle, and cross-shaped flares. Mobile omits the bloom composer and nearest haze layer to control GPU cost.
 
 The project does not use `@react-three/fiber`, `@react-three/drei`, OrbitControls, post-processing, textures, imported models, or WebGPU.
 
@@ -476,7 +476,8 @@ Future animation work must preserve `prefers-reduced-motion` behavior and must n
 - Backdrop blur and layered shadows are visually important but can be expensive on lower-powered devices.
 - The WebGL background uses one renderer, one canvas, one animation loop, preallocated stationary-star and shooting-star ribbon buffers, and breakpoint-specific scene density.
 - The WebGL layer caps device pixel ratio, pauses when the shared wrapper is offscreen or the tab is hidden, and falls back to CSS under reduced motion, renderer failure, or context loss.
-- WebGL cleanup must stop `renderer.setAnimationLoop`, remove observers/listeners, dispose geometries/materials, and dispose the renderer.
+- Desktop and tablet use one `EffectComposer` with render, Unreal Bloom, and output passes; mobile renders the scene directly.
+- WebGL cleanup must stop `renderer.setAnimationLoop`, remove observers/listeners, dispose geometries/materials and post-processing passes, dispose the composer, and dispose the renderer.
 
 ## Development Workflow
 

@@ -117,11 +117,13 @@ This file is the short guardrail document for `portfolio`. It separates settled 
 - End the shared scene before Contact and preserve Contact's light background.
 - Hero, Skills, and Projects must keep transparent or alpha-only decorative overlays so the shared canvas is not hidden.
 - Keep section-level divider borders absent between Hero, Skills, and Projects so the shared scene reads as one continuous region.
-- Preserve the cyan and sky-blue palette, forward-moving perspective streaks, dense shiny stationary-star field, atmospheric haze, and restrained scroll-driven camera movement unless a new motion design is approved.
+- Preserve the cyan and sky-blue palette, tapered forward-moving perspective streaks, nonlinear acceleration, near-camera flares, dense depth-aware stationary-star field, multilayer atmospheric haze, and restrained scroll-driven camera movement unless a new motion design is approved.
 - Respect `prefers-reduced-motion`.
 - Provide a safe fallback when WebGL is unavailable.
 - Cap device pixel ratio and reduce scene complexity on mobile.
+- Keep Unreal Bloom and the nearest atmospheric layer disabled on mobile unless performance testing supports enabling them.
 - Dispose of renderers, animation loops, observers, event listeners, geometries, materials, and textures during cleanup.
+- Dispose of every post-processing pass and the `EffectComposer` during cleanup.
 - Do not add multiple simultaneous WebGL canvases when one shared scene can satisfy the design.
 
 ## Accessibility
@@ -196,7 +198,7 @@ These files have the widest regression surface:
 - `client/app/page.tsx`: owns page order, the root background, overflow behavior, and section composition.
 - `client/app/globals.css`: owns shared glass surfaces, pseudo-elements, stacking, animation, and reduced-motion handling.
 - `client/app/components/webgl/ShootingStarBackground.tsx`: owns the WebGL client boundary, fallback layer, observers, visibility handling, reduced-motion behavior, and context-loss cleanup.
-- `client/app/components/webgl/createShootingStarScene.ts`: owns Three.js scene construction, typed buffers, atmospheric and star shaders, forward shooting-star animation, resizing, and disposal.
+- `client/app/components/webgl/createShootingStarScene.ts`: owns Three.js scene construction, typed buffers, trail/atmospheric/star shaders, bloom and tone mapping, forward shooting-star animation, resizing, and disposal.
 - `client/app/components/SkillCarousel.tsx`: owns all client state, timing, responsive counts, and remote skill images.
 - `client/app/components/HeroSection.tsx`: owns first-viewport copy, calls to action, the left-side contrast gradient, and the open right column used by the WebGL scene.
 - `client/app/components/SkillsSection.tsx`: owns the transparent skills-section overlays; it must not reintroduce divider borders without an explicit design change.

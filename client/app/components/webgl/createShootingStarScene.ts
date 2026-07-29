@@ -1,4 +1,8 @@
 import * as THREE from "three";
+import { EffectComposer } from "three/examples/jsm/postprocessing/EffectComposer.js";
+import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
+import { RenderPass } from "three/examples/jsm/postprocessing/RenderPass.js";
+import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPass.js";
 
 export type ShootingStarSceneQuality = "desktop" | "tablet" | "mobile";
 
@@ -27,19 +31,19 @@ type ShootingStar = {
 
 const QUALITY_SETTINGS: Record<ShootingStarSceneQuality, QualitySettings> = {
   desktop: {
-    backgroundStars: 2600,
+    backgroundStars: 1700,
     pixelRatioCap: 1.5,
-    shootingStars: 96,
+    shootingStars: 40,
   },
   tablet: {
     backgroundStars: 1700,
     pixelRatioCap: 1.35,
-    shootingStars: 64,
+    shootingStars: 50,
   },
   mobile: {
-    backgroundStars: 950,
+    backgroundStars: 1400,
     pixelRatioCap: 1.2,
-    shootingStars: 40,
+    shootingStars: 50,
   },
 };
 
@@ -76,6 +80,7 @@ const starVertexShader = `
   uniform float uPixelRatio;
   uniform float uTime;
   varying float vAlpha;
+  varying float vDepthFade;
   varying float vSparkle;
   varying vec3 vColor;
 
@@ -86,6 +91,7 @@ const starVertexShader = `
     gl_PointSize = aSize * uPixelRatio * perspective;
     gl_Position = projectionMatrix * viewPosition;
     vAlpha = twinkle;
+    vDepthFade = mix(0.38, 1.0, 1.0 - smoothstep(9.0, 33.0, -viewPosition.z));
     vSparkle = aSparkle;
     vColor = color;
   }
@@ -94,6 +100,7 @@ const starVertexShader = `
 const starFragmentShader = `
   uniform float uOpacity;
   varying float vAlpha;
+  varying float vDepthFade;
   varying float vSparkle;
   varying vec3 vColor;
 
@@ -106,7 +113,11 @@ const starFragmentShader = `
     float verticalRay = 1.0 - smoothstep(0.0, 0.026, abs(point.x));
     float rayFalloff = 1.0 - smoothstep(0.07, 0.5, max(abs(point.x), abs(point.y)));
     float sparkle = (horizontalRay + verticalRay) * rayFalloff * vSparkle;
-    float alpha = (softGlow * 0.78 + core * 1.16 + sparkle * 0.92) * vAlpha * uOpacity;
+    float alpha = (
+      softGlow * 0.78 +
+      core * 1.16 +
+      sparkle * 0.92
+    ) * vAlpha * vDepthFade * uOpacity;
 
     if (alpha < 0.018) {
       discard;
@@ -126,6 +137,9 @@ const atmosphereVertexShader = `
 `;
 
 const atmosphereFragmentShader = `
+  uniform float uOpacity;
+  uniform float uPhase;
+  uniform float uScale;
   uniform float uTime;
   varying vec2 vUv;
 
@@ -161,8 +175,8 @@ const atmosphereFragmentShader = `
     vec2 point = vUv - 0.5;
     point.x *= 1.55;
     vec2 drift = vec2(uTime * 0.012, -uTime * 0.008);
-    float broadMist = fbm(point * 2.1 + drift);
-    float fineMist = fbm(point * 5.3 - drift * 1.4);
+    float broadMist = fbm(point * 2.1 * uScale + drift + uPhase);
+    float fineMist = fbm(point * 5.3 * uScale - drift * 1.4 + uPhase * 0.7);
     float radialVeil = 1.0 - smoothstep(0.05, 0.86, length(point));
     float cloud = smoothstep(0.36, 0.82, broadMist * 0.72 + fineMist * 0.38);
     float centralDepth = 1.0 - smoothstep(0.0, 0.45, length(point - vec2(0.08, 0.02)));
@@ -179,8 +193,52 @@ const atmosphereFragmentShader = `
       broadMist * 0.12 +
       cloud * 0.18 +
       centralDepth * 0.1
-    ) * radialVeil;
+    ) * radialVeil * uOpacity;
     gl_FragColor = vec4(color, alpha);
+  }
+`;
+
+const trailVertexShader = `
+  attribute float aAlong;
+  attribute float aNearFlash;
+  attribute float aSide;
+  attribute vec3 color;
+  varying float vAlong;
+  varying float vNearFlash;
+  varying float vSide;
+  varying vec3 vColor;
+
+  void main() {
+    vAlong = aAlong;
+    vNearFlash = aNearFlash;
+    vSide = aSide;
+    vColor = color;
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+  }
+`;
+
+const trailFragmentShader = `
+  varying float vAlong;
+  varying float vNearFlash;
+  varying float vSide;
+  varying vec3 vColor;
+
+  void main() {
+    float softEdge = 1.0 - smoothstep(0.3, 1.0, abs(vSide));
+    float taperedTail = pow(smoothstep(0.0, 1.0, vAlong), 1.65);
+    float luminousSpine = 1.0 - smoothstep(0.0, 0.22, abs(vSide));
+    float headBloom = pow(smoothstep(0.72, 1.0, vAlong), 2.2);
+    float alpha = (
+      softEdge * (0.08 + taperedTail * 0.72) +
+      luminousSpine * taperedTail * 0.5 +
+      headBloom * vNearFlash * 0.34
+    );
+
+    if (alpha < 0.015) {
+      discard;
+    }
+
+    gl_FragColor = vec4(vColor, alpha);
   }
 `;
 
@@ -219,13 +277,32 @@ const createBackgroundStarGeometry = (
   const skyBlue = new THREE.Color(0x79bfff);
   const electricBlue = new THREE.Color(0x258dff);
   const slateWhite = new THREE.Color(0xe3f1f8);
+  const clusterCenters = [
+    new THREE.Vector2(-5.8, 2.8),
+    new THREE.Vector2(5.4, -2.2),
+    new THREE.Vector2(8.2, 3.4),
+  ];
 
   for (let index = 0; index < count; index += 1) {
     const offset = index * 3;
-    const angle = random() * TWO_PI;
-    const radius = 1.2 + Math.pow(random(), 0.62) * 15;
-    positions[offset] = Math.cos(angle) * radius + 0.7;
-    positions[offset + 1] = Math.sin(angle) * radius * 0.62;
+    const isClustered = random() < 0.24;
+
+    if (isClustered) {
+      const cluster =
+        clusterCenters[Math.floor(random() * clusterCenters.length)];
+      const clusterAngle = random() * TWO_PI;
+      const clusterRadius = Math.pow(random(), 1.8) * 3.4;
+      positions[offset] =
+        cluster.x + Math.cos(clusterAngle) * clusterRadius + 0.7;
+      positions[offset + 1] =
+        cluster.y + Math.sin(clusterAngle) * clusterRadius * 0.58;
+    } else {
+      const angle = random() * TWO_PI;
+      const radius = 0.35 + Math.pow(random(), 0.62) * 15;
+      positions[offset] = Math.cos(angle) * radius + 0.7;
+      positions[offset + 1] = Math.sin(angle) * radius * 0.62;
+    }
+
     positions[offset + 2] = -2.5 - random() * 24;
 
     const colorChoice = random();
@@ -274,6 +351,8 @@ export const createShootingStarScene = ({
     powerPreference: "high-performance",
   });
   renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = quality === "mobile" ? 1.02 : 1.12;
   renderer.setClearColor(0x000000, 0);
   renderer.setPixelRatio(Math.min(pixelRatio, settings.pixelRatioCap));
   renderer.setSize(width, height, false);
@@ -283,22 +362,100 @@ export const createShootingStarScene = ({
   camera.position.set(0.55, 0, 7.5);
   camera.lookAt(0.55, 0, -9);
 
-  const atmosphereMaterial = new THREE.ShaderMaterial({
-    blending: THREE.AdditiveBlending,
-    depthWrite: false,
-    fragmentShader: atmosphereFragmentShader,
-    transparent: true,
-    uniforms: {
-      uTime: { value: 0 },
-    },
-    vertexShader: atmosphereVertexShader,
+  const composer =
+    quality === "mobile" ? null : new EffectComposer(renderer);
+  const renderPass = composer ? new RenderPass(scene, camera) : null;
+  const bloomPass = composer
+    ? new UnrealBloomPass(
+        new THREE.Vector2(width, height),
+        quality === "desktop" ? 0.76 : 0.58,
+        0.52,
+        0.54,
+      )
+    : null;
+  const outputPass = composer ? new OutputPass() : null;
+
+  if (composer && renderPass && bloomPass && outputPass) {
+    composer.addPass(renderPass);
+    composer.addPass(bloomPass);
+    composer.addPass(outputPass);
+  }
+
+  const atmosphereLayers: {
+    material: THREE.ShaderMaterial;
+    mesh: THREE.Mesh;
+    scrollDrift: number;
+  }[] = [];
+
+  const addAtmosphereLayer = ({
+    height: layerHeight,
+    opacity,
+    phase,
+    scale,
+    scrollDrift,
+    width: layerWidth,
+    z,
+  }: {
+    height: number;
+    opacity: number;
+    phase: number;
+    scale: number;
+    scrollDrift: number;
+    width: number;
+    z: number;
+  }) => {
+    const material = new THREE.ShaderMaterial({
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+      fragmentShader: atmosphereFragmentShader,
+      transparent: true,
+      uniforms: {
+        uOpacity: { value: opacity },
+        uPhase: { value: phase },
+        uScale: { value: scale },
+        uTime: { value: 0 },
+      },
+      vertexShader: atmosphereVertexShader,
+    });
+    const geometry = new THREE.PlaneGeometry(layerWidth, layerHeight);
+    const mesh = new THREE.Mesh(geometry, material);
+    mesh.position.set(0.6, 0, z);
+    scene.add(mesh);
+    geometries.push(geometry);
+    materials.push(material);
+    atmosphereLayers.push({ material, mesh, scrollDrift });
+  };
+
+  addAtmosphereLayer({
+    height: 25,
+    opacity: 0.72,
+    phase: 1.8,
+    scale: 0.82,
+    scrollDrift: 0.28,
+    width: 43,
+    z: -22,
   });
-  const atmosphereGeometry = new THREE.PlaneGeometry(37, 22);
-  const atmosphere = new THREE.Mesh(atmosphereGeometry, atmosphereMaterial);
-  atmosphere.position.set(0.6, 0, -18);
-  scene.add(atmosphere);
-  geometries.push(atmosphereGeometry);
-  materials.push(atmosphereMaterial);
+  addAtmosphereLayer({
+    height: 17,
+    opacity: 0.46,
+    phase: 8.4,
+    scale: 1.18,
+    scrollDrift: 0.42,
+    width: 29,
+    z: -12,
+  });
+
+  if (quality !== "mobile") {
+    addAtmosphereLayer({
+      height: 11,
+      opacity: 0.2,
+      phase: 15.7,
+      scale: 1.72,
+      scrollDrift: 0.58,
+      width: 19,
+      z: -4.5,
+    });
+  }
 
   const starMaterial = createStarMaterial(pixelRatio, 0.96, materials);
   const starGeometry = createBackgroundStarGeometry(
@@ -328,6 +485,9 @@ export const createShootingStarScene = ({
 
   const trailPositions = new Float32Array(settings.shootingStars * 18);
   const trailColors = new Float32Array(settings.shootingStars * 18);
+  const trailAlong = new Float32Array(settings.shootingStars * 6);
+  const trailNearFlash = new Float32Array(settings.shootingStars * 6);
+  const trailSides = new Float32Array(settings.shootingStars * 6);
   const headPositions = new Float32Array(settings.shootingStars * 3);
   const headColors = new Float32Array(settings.shootingStars * 3);
   const headSizes = new Float32Array(settings.shootingStars);
@@ -336,20 +496,39 @@ export const createShootingStarScene = ({
   headTwinkles.fill(1.4);
   headSparkles.fill(0.55);
 
+  for (let index = 0; index < settings.shootingStars; index += 1) {
+    const vertexOffset = index * 6;
+    trailAlong.set([0, 0, 1, 1, 0, 1], vertexOffset);
+    trailSides.set([-1, 1, -1, -1, 1, 1], vertexOffset);
+  }
+
   const trailGeometry = new THREE.BufferGeometry();
   trailGeometry.setAttribute(
     "position",
     new THREE.BufferAttribute(trailPositions, 3),
   );
   trailGeometry.setAttribute("color", new THREE.BufferAttribute(trailColors, 3));
+  trailGeometry.setAttribute(
+    "aAlong",
+    new THREE.BufferAttribute(trailAlong, 1),
+  );
+  trailGeometry.setAttribute(
+    "aNearFlash",
+    new THREE.BufferAttribute(trailNearFlash, 1),
+  );
+  trailGeometry.setAttribute(
+    "aSide",
+    new THREE.BufferAttribute(trailSides, 1),
+  );
   geometries.push(trailGeometry);
 
-  const trailMaterial = new THREE.MeshBasicMaterial({
+  const trailMaterial = new THREE.ShaderMaterial({
     blending: THREE.AdditiveBlending,
     depthWrite: false,
+    fragmentShader: trailFragmentShader,
     side: THREE.DoubleSide,
     transparent: true,
-    vertexColors: true,
+    vertexShader: trailVertexShader,
   });
   materials.push(trailMaterial);
   scene.add(new THREE.Mesh(trailGeometry, trailMaterial));
@@ -374,6 +553,38 @@ export const createShootingStarScene = ({
   const headMaterial = createStarMaterial(pixelRatio, 1, materials);
   scene.add(new THREE.Points(headGeometry, headMaterial));
 
+  const debrisCount = settings.shootingStars * 2;
+  const debrisPositions = new Float32Array(debrisCount * 3);
+  const debrisColors = new Float32Array(debrisCount * 3);
+  const debrisSizes = new Float32Array(debrisCount);
+  const debrisTwinkles = new Float32Array(debrisCount);
+  const debrisSparkles = new Float32Array(debrisCount);
+  debrisTwinkles.fill(1.7);
+  const debrisGeometry = new THREE.BufferGeometry();
+  debrisGeometry.setAttribute(
+    "position",
+    new THREE.BufferAttribute(debrisPositions, 3),
+  );
+  debrisGeometry.setAttribute(
+    "color",
+    new THREE.BufferAttribute(debrisColors, 3),
+  );
+  debrisGeometry.setAttribute(
+    "aSize",
+    new THREE.BufferAttribute(debrisSizes, 1),
+  );
+  debrisGeometry.setAttribute(
+    "aTwinkle",
+    new THREE.BufferAttribute(debrisTwinkles, 1),
+  );
+  debrisGeometry.setAttribute(
+    "aSparkle",
+    new THREE.BufferAttribute(debrisSparkles, 1),
+  );
+  geometries.push(debrisGeometry);
+  const debrisMaterial = createStarMaterial(pixelRatio, 0.74, materials);
+  scene.add(new THREE.Points(debrisGeometry, debrisMaterial));
+
   const trailCyan = new THREE.Color(0x51ddff);
   const trailBlue = new THREE.Color(0x268cff);
   const trailWhite = new THREE.Color(0xdff5ff);
@@ -393,37 +604,53 @@ export const createShootingStarScene = ({
 
   const updateShootingStars = (deltaSeconds: number, elapsedSeconds: number) => {
     shootingStars.forEach((star, index) => {
-      star.z += star.speed * deltaSeconds;
+      const approachBeforeUpdate = clamp((star.z + 30) / 36, 0, 1);
+      const acceleration =
+        0.48 + approachBeforeUpdate * approachBeforeUpdate * 2.85;
+      star.z += star.speed * acceleration * deltaSeconds;
 
       if (star.z > 6.15) {
         resetShootingStar(star, index);
       }
 
       const lineOffset = index * 18;
+      const trailAttributeOffset = index * 6;
       const headOffset = index * 3;
       const proximity = clamp((star.z + 28) / 34, 0, 1);
+      const nearAmount = clamp((proximity - 0.78) / 0.22, 0, 1);
+      const nearFlash = nearAmount * nearAmount * (3 - 2 * nearAmount);
       const atmospherePulse =
         0.86 + Math.sin(elapsedSeconds * 1.3 + star.phase * TWO_PI) * 0.14;
-      const brightness = (0.34 + proximity * 1.08) * atmospherePulse;
-      const tailZ = star.z - star.streakLength * (0.65 + proximity * 1.4);
+      const brightness =
+        (0.3 + proximity * 0.94 + nearFlash * 1.55) * atmospherePulse;
+      const tailZ =
+        star.z -
+        star.streakLength *
+          (0.52 + proximity * proximity * 3.15);
       const color =
         index % 7 === 0 ? trailWhite : index % 3 === 0 ? trailCyan : trailBlue;
-      const radialX = star.baseX - 0.55;
-      const radialY = star.baseY;
+      const lateralDrift =
+        Math.sin(elapsedSeconds * (0.34 + star.phase * 0.2) + star.phase * 17) *
+        0.022 *
+        (1 - proximity * 0.65);
+      const currentX = star.baseX + lateralDrift;
+      const currentY = star.baseY + lateralDrift * 0.36;
+      const radialX = currentX - 0.55;
+      const radialY = currentY;
       const radialLength = Math.max(0.001, Math.hypot(radialX, radialY));
       const halfWidth = 0.0105 + proximity * 0.018;
       const offsetX = (-radialY / radialLength) * halfWidth;
       const offsetY = (radialX / radialLength) * halfWidth;
-      const tailIntensity = brightness * 0.17;
-      const headIntensity = brightness * 1.72;
+      const tailIntensity = brightness * 0.13;
+      const headIntensity = brightness * 1.48;
 
       const vertices = [
-        [star.baseX - offsetX, star.baseY - offsetY, tailZ, tailIntensity],
-        [star.baseX + offsetX, star.baseY + offsetY, tailZ, tailIntensity],
-        [star.baseX - offsetX, star.baseY - offsetY, star.z, headIntensity],
-        [star.baseX - offsetX, star.baseY - offsetY, star.z, headIntensity],
-        [star.baseX + offsetX, star.baseY + offsetY, tailZ, tailIntensity],
-        [star.baseX + offsetX, star.baseY + offsetY, star.z, headIntensity],
+        [currentX - offsetX, currentY - offsetY, tailZ, tailIntensity],
+        [currentX + offsetX, currentY + offsetY, tailZ, tailIntensity],
+        [currentX - offsetX, currentY - offsetY, star.z, headIntensity],
+        [currentX - offsetX, currentY - offsetY, star.z, headIntensity],
+        [currentX + offsetX, currentY + offsetY, tailZ, tailIntensity],
+        [currentX + offsetX, currentY + offsetY, star.z, headIntensity],
       ] as const;
 
       vertices.forEach((vertex, vertexIndex) => {
@@ -434,18 +661,53 @@ export const createShootingStarScene = ({
         setColor(trailColors, vertexOffset, color, vertex[3]);
       });
 
-      headPositions[headOffset] = star.baseX;
-      headPositions[headOffset + 1] = star.baseY;
+      trailNearFlash.fill(
+        0.35 + nearFlash * 0.65,
+        trailAttributeOffset,
+        trailAttributeOffset + 6,
+      );
+      headPositions[headOffset] = currentX;
+      headPositions[headOffset + 1] = currentY;
       headPositions[headOffset + 2] = star.z;
-      setColor(headColors, headOffset, color, brightness * 1.65);
-      headSizes[index] = 4.2 + proximity * 10.5;
+      setColor(headColors, headOffset, color, brightness * 1.52);
+      headSizes[index] = 3.8 + proximity * 9.2 + nearFlash * 7.5;
+
+      for (let debrisIndex = 0; debrisIndex < 2; debrisIndex += 1) {
+        const debrisItemIndex = index * 2 + debrisIndex;
+        const debrisOffset = debrisItemIndex * 3;
+        const debrisPhase = star.phase * 41 + debrisIndex * 2.4;
+        const debrisDistance =
+          star.streakLength *
+          (0.36 + debrisIndex * 0.28) *
+          (0.72 + proximity * 1.7);
+        const debrisDrift =
+          Math.sin(elapsedSeconds * 2.1 + debrisPhase) *
+          (0.025 + proximity * 0.052);
+        debrisPositions[debrisOffset] =
+          currentX + (-radialY / radialLength) * debrisDrift;
+        debrisPositions[debrisOffset + 1] =
+          currentY + (radialX / radialLength) * debrisDrift;
+        debrisPositions[debrisOffset + 2] = star.z - debrisDistance;
+        setColor(
+          debrisColors,
+          debrisOffset,
+          color,
+          brightness * (0.24 + debrisIndex * 0.08),
+        );
+        debrisSizes[debrisItemIndex] =
+          1.15 + proximity * 2.3 + nearFlash * 1.2;
+      }
     });
 
     trailGeometry.getAttribute("position").needsUpdate = true;
     trailGeometry.getAttribute("color").needsUpdate = true;
+    trailGeometry.getAttribute("aNearFlash").needsUpdate = true;
     headGeometry.getAttribute("position").needsUpdate = true;
     headGeometry.getAttribute("color").needsUpdate = true;
     headGeometry.getAttribute("aSize").needsUpdate = true;
+    debrisGeometry.getAttribute("position").needsUpdate = true;
+    debrisGeometry.getAttribute("color").needsUpdate = true;
+    debrisGeometry.getAttribute("aSize").needsUpdate = true;
   };
 
   const renderFrame = () => {
@@ -457,16 +719,24 @@ export const createShootingStarScene = ({
     updateShootingStars(deltaSeconds, elapsedSeconds);
     starMaterial.uniforms.uTime.value = elapsedSeconds;
     headMaterial.uniforms.uTime.value = elapsedSeconds;
-    atmosphereMaterial.uniforms.uTime.value = elapsedSeconds;
+    debrisMaterial.uniforms.uTime.value = elapsedSeconds;
+    atmosphereLayers.forEach(({ material, mesh, scrollDrift }, index) => {
+      material.uniforms.uTime.value = elapsedSeconds * (1 - index * 0.12);
+      mesh.position.x = 0.6 - scrollEase * scrollDrift;
+      mesh.position.y =
+        Math.sin(elapsedSeconds * (0.018 + index * 0.006) + index) *
+        (0.05 + index * 0.025);
+    });
 
-    backgroundStars.rotation.z = Math.sin(elapsedSeconds * 0.035) * 0.012;
-    backgroundStars.position.x = -scrollEase * 0.32;
-    atmosphere.position.x = 0.6 - scrollEase * 0.42;
     camera.position.x = 0.55 - scrollEase * 0.42;
     camera.position.y = Math.sin(scrollProgress * Math.PI) * 0.14;
     camera.lookAt(0.55 - scrollEase * 0.34, 0, -9);
 
-    renderer.render(scene, camera);
+    if (composer) {
+      composer.render();
+    } else {
+      renderer.render(scene, camera);
+    }
   };
 
   const start = (scrollProgressReader: () => number) => {
@@ -501,14 +771,21 @@ export const createShootingStarScene = ({
     const safePixelRatio = Math.min(nextPixelRatio, settings.pixelRatioCap);
     renderer.setPixelRatio(safePixelRatio);
     renderer.setSize(nextWidth, nextHeight, false);
+    composer?.setPixelRatio(safePixelRatio);
+    composer?.setSize(nextWidth, nextHeight);
     starMaterial.uniforms.uPixelRatio.value = safePixelRatio;
     headMaterial.uniforms.uPixelRatio.value = safePixelRatio;
+    debrisMaterial.uniforms.uPixelRatio.value = safePixelRatio;
   };
 
   const dispose = () => {
     stop();
     geometries.forEach((geometry) => geometry.dispose());
     materials.forEach((material) => material.dispose());
+    renderPass?.dispose();
+    bloomPass?.dispose();
+    outputPass?.dispose();
+    composer?.dispose();
     renderer.dispose();
     renderer.forceContextLoss();
   };
